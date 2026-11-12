@@ -38,7 +38,9 @@ smart-glasses/
 │       ├── main.py      # Entry point, runs everything together
 │       ├── display.py   # OLED display
 │       ├── imu.py       # MPU-6050 motion sensor
+│       ├── sim.py       # Fake hardware for testing on a laptop
 │       └── audio.py     # Microphone and speaker
+├── tests/               # Tests that run without hardware
 ├── requirements.txt
 └── README.md
 ```
@@ -63,6 +65,22 @@ smart-glasses/
    cd src
    python -m glasses.main
    ```
+
+## Trying it without the Pi
+
+You can run the code on a laptop with no hardware attached. The `--sim` flag uses a fake motion sensor (a head that slowly nods and tilts) and draws the OLED screen in your terminal:
+
+```
+pip install pillow
+cd src
+python3 -m glasses.main --sim
+```
+
+Press Ctrl+C to stop. The tests also run without hardware:
+
+```
+python3 -m unittest discover -s tests
+```
 
 ## Safety Notes
 

@@ -2,6 +2,7 @@
 
     cd src && python -m glasses.main            # normal screen
     cd src && python -m glasses.main --mirror   # flipped for the beam splitter
+    cd src && python -m glasses.main --sim      # no Pi needed: fake sensor, screen in the terminal
 """
 
 from __future__ import annotations
@@ -26,10 +27,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Show live head tilt on the OLED.")
     parser.add_argument("--mirror", action="store_true", help="flip for the beam splitter")
     parser.add_argument("--hz", type=float, default=20.0, help="screen updates per second")
+    parser.add_argument("--sim", action="store_true", help="run on a laptop with fake hardware")
     args = parser.parse_args()
 
-    display = Display(mirror=args.mirror)
-    imu = MPU6050()
+    if args.sim:
+        from glasses.sim import FakeBus, TerminalScreen
+
+        display = Display(device=TerminalScreen(), mirror=args.mirror)
+        imu = MPU6050(bus=FakeBus())
+    else:
+        display = Display(mirror=args.mirror)
+        imu = MPU6050()
 
     display.show_text("Calibrating... keep still")
     imu.calibrate_gyro()
